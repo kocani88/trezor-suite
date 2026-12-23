@@ -1,0 +1,49 @@
+
+name: H5 validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout exact H5 commit
+        uses: actions/checkout@v4
+        with:
+          ref: 9dcb5735e0e050cc7eb45207a2a95239143e7114
+
+      - name: Verify commit
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "9dcb5735e0e050cc7eb45207a2a95239143e7114"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Enable Yarn
+        run: |
+          corepack enable
+          yarn --version
+
+      - name: Install dependencies
+        run: |
+          yarn workspaces focus @suite-app/web-app @trezor/suite @suite/app-assets @suite-common/message-system
+
+      - name: Test WebExtension hook
+        run: |
+          yarn workspace @trezor/suite test:unit --runInBand src/support/suite/useConnectPopupWebextension.test.tsx
+
+      - name: Build Suite Web
+        run: |
+          yarn message-system-sign-config
+          yarn workspace @suite/app-assets build:lib
+          yarn workspace @suite-app/web-app build
+          
