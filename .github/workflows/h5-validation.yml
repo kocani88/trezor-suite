@@ -1,4 +1,3 @@
-
 name: H5 validation
 
 on:
@@ -35,7 +34,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          yarn workspaces focus @suite-app/web-app @trezor/suite @suite/app-assets @suite-common/message-system
+          yarn workspaces focus --all
 
       - name: Test WebExtension hook
         run: |
@@ -46,4 +45,3 @@ jobs:
           yarn message-system-sign-config
           yarn workspace @suite/app-assets build:lib
           yarn workspace @suite-app/web-app build
-          
