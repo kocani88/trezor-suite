@@ -66,7 +66,7 @@ describe('H5 webextension popup source integration', () => {
         });
 
         expect(mockRequestPopupCall).toHaveBeenCalledTimes(1);
-        expect(requestPopupCall).toHaveBeenCalledWith(
+        expect(mockRequestPopupCall).toHaveBeenCalledWith(
             expect.objectContaining({
                 method: 'getFeatures',
                 source: {
