@@ -1,20 +1,18 @@
 import { act, renderHook } from '@testing-library/react';
 
-import { selectSuiteLifecycleStatus } from '@suite/suite-lifecycle';
 import { CORE_CALL, POPUP } from '@trezor/connect';
 import { WEBEXTENSION_SUITE_WEB_CHANNEL } from '@trezor/connect-common';
 
 import { useConnectPopupWebextension } from './useConnectPopupWebextension';
 
-const requestPopupCall = jest.fn();
-const dispatch = jest.fn();
+const mockRequestPopupCall = jest.fn();
+const mockDispatch = jest.fn();
 
 jest.mock('@trezor/dependency-injection', () => ({
-    useServices: () => ({ dispatch, requestPopupCall }),
+    useServices: () => ({ dispatch: mockDispatch, requestPopupCall: mockRequestPopupCall }),
 }));
 jest.mock('#src/hooks/suite/useSelector', () => ({
-    useSelector: (selector: unknown) =>
-        selector === selectSuiteLifecycleStatus ? 'ready' : undefined,
+    useSelector: () => 'ready',
 }));
 
 const EXTENSION_ID = 'abcdefghijklmnopabcdefghijklmnop';
@@ -32,8 +30,8 @@ const receive = (message: unknown) =>
 
 describe('H5 webextension popup source integration', () => {
     beforeEach(() => {
-        requestPopupCall.mockReset().mockResolvedValue({ success: true, payload: [] });
-        dispatch.mockReset();
+        mockRequestPopupCall.mockReset().mockResolvedValue({ success: true, payload: [] });
+        mockDispatch.mockReset();
     });
 
     it('passes the handshake identity into the real popup-call boundary', async () => {
@@ -67,7 +65,7 @@ describe('H5 webextension popup source integration', () => {
             await Promise.resolve();
         });
 
-        expect(requestPopupCall).toHaveBeenCalledTimes(1);
+        expect(mockRequestPopupCall).toHaveBeenCalledTimes(1);
         expect(requestPopupCall).toHaveBeenCalledWith(
             expect.objectContaining({
                 method: 'getFeatures',
