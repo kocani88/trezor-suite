@@ -16,6 +16,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: 9dcb5735e0e050cc7eb45207a2a95239143e7114
+          lfs: true
 
       - name: Verify commit
         run: |
