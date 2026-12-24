@@ -38,6 +38,15 @@ describe('H5 webextension popup source integration', () => {
         mockDispatch.mockReset();
     });
 
+    it('ignores a popup URL with an invalid Chromium extension id', () => {
+        window.history.pushState({}, '', '/#extension-id=invalid-extension-id');
+
+        renderHook(() => useConnectPopupWebextension());
+
+        expect(mockRequestPopupCall).not.toHaveBeenCalled();
+        expect(mockDispatch).not.toHaveBeenCalled();
+    });
+
     it('passes the handshake identity into the real popup-call boundary', async () => {
         const handshake = {
             type: POPUP.HANDSHAKE,
