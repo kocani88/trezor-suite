@@ -184,7 +184,17 @@ describe(useConnectPopupWebextension.name, () => {
             ]);
         });
 
-        it('does not replay an older message ID after a newer message arrives', () => {\n            renderWebextensionLink(hashFor(EXTENSION_ID, handshakeRequest()));\n\n            receive(call({ method: 'getFeatures' }, 'message-1'));\n            receive(call({ method: 'getFeatures' }, 'message-2'));\n            receive(call({ method: 'getFeatures' }, 'message-1'));\n\n            expect(getForwarded().filter(message => message.type === CORE_CALL)).toHaveLength(2);\n        });\n\n        it.each([
+        it('does not replay an older message ID after a newer message arrives', () => {
+            renderWebextensionLink(hashFor(EXTENSION_ID, handshakeRequest()));
+
+            receive(call({ method: 'getFeatures' }, 'message-1'));
+            receive(call({ method: 'getFeatures' }, 'message-2'));
+            receive(call({ method: 'getFeatures' }, 'message-1'));
+
+            expect(getForwarded().filter(message => message.type === CORE_CALL)).toHaveLength(2);
+        });
+
+        it.each([
             ['channel-handshake-request', handshakeRequest()],
             ['POPUP.HANDSHAKE', handshake()],
             ['CORE_CALL', call()],
