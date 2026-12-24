@@ -30,6 +30,10 @@ const receive = (message: unknown) =>
 
 describe('H5 webextension popup source integration', () => {
     beforeEach(() => {
+        Object.defineProperty(globalThis, 'chrome', {
+            configurable: true,
+            value: { runtime: { sendMessage: jest.fn() } },
+        });
         mockRequestPopupCall.mockReset().mockResolvedValue({ success: true, payload: [] });
         mockDispatch.mockReset();
     });
