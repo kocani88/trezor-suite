@@ -86,7 +86,8 @@ const clearUrlHash = () =>
 export const useConnectPopupWebextension = () => {
     // Read once, so later hash writes cannot change which extension the popup answers.
     const [extensionId] = useState(() => getExtensionId(getUrlHashParams()));
-    // Keep a bounded replay cache: remembering only the last ID allows older calls to replay.\n    const processedMessageIdsRef = useRef(new Set<string>());
+    // Keep a bounded replay cache: remembering only the last ID allows older calls to replay.
+    const processedMessageIdsRef = useRef(new Set<string>());
     const [incomingMessages, setIncomingMessages] = useState<ConnectPopupMessage[]>([]);
 
     const popupLink = useMemo<ConnectPopupLink | null>(() => {
