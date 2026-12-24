@@ -136,11 +136,17 @@ export const useConnectPopupWebextension = () => {
 
             // Pass on only what the extension sent over its own channel and the popup handles.
             if (isMessageFromExtension(parsedMessage) && isConnectPopupMessage(parsedMessage)) {
-                const isDuplicate =
-                    msgId !== undefined && msgId === lastProcessedMessageIdRef.current;
+                const processedMessageIds = processedMessageIdsRef.current;
+                const isDuplicate = msgId !== undefined && processedMessageIds.has(msgId);
 
                 if (!isDuplicate) {
-                    lastProcessedMessageIdRef.current = msgId;
+                    if (msgId !== undefined) {
+                        processedMessageIds.add(msgId);
+                        if (processedMessageIds.size > 1000) {
+                            const oldestId = processedMessageIds.values().next().value;
+                            if (oldestId !== undefined) processedMessageIds.delete(oldestId);
+                        }
+                    }
                     setIncomingMessages(prev => [...prev, parsedMessage]);
                 }
             }
