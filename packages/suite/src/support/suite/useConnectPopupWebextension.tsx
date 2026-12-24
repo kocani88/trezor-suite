@@ -86,7 +86,8 @@ const clearUrlHash = () =>
 export const useConnectPopupWebextension = () => {
     // Read once, so later hash writes cannot change which extension the popup answers.
     const [extensionId] = useState(() => getExtensionId(getUrlHashParams()));
-    const lastProcessedMessageIdRef = useRef<string | undefined>(undefined);
+    // Keep a bounded replay cache: remembering only the last ID allows older calls to replay.
+    const processedMessageIdsRef = useRef(new Set<string>());
     const [incomingMessages, setIncomingMessages] = useState<ConnectPopupMessage[]>([]);
 
     const popupLink = useMemo<ConnectPopupLink | null>(() => {
@@ -136,11 +137,17 @@ export const useConnectPopupWebextension = () => {
 
             // Pass on only what the extension sent over its own channel and the popup handles.
             if (isMessageFromExtension(parsedMessage) && isConnectPopupMessage(parsedMessage)) {
-                const isDuplicate =
-                    msgId !== undefined && msgId === lastProcessedMessageIdRef.current;
+                const processedMessageIds = processedMessageIdsRef.current;
+                const isDuplicate = msgId !== undefined && processedMessageIds.has(msgId);
 
                 if (!isDuplicate) {
-                    lastProcessedMessageIdRef.current = msgId;
+                    if (msgId !== undefined) {
+                        processedMessageIds.add(msgId);
+                        if (processedMessageIds.size > 1000) {
+                            const oldestId = processedMessageIds.values().next().value;
+                            if (oldestId !== undefined) processedMessageIds.delete(oldestId);
+                        }
+                    }
                     setIncomingMessages(prev => [...prev, parsedMessage]);
                 }
             }

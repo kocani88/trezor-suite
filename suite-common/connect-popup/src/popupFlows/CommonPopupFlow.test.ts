@@ -74,6 +74,30 @@ describe('CommonPopupFlow', () => {
         expect(flow['dispatch']).toHaveBeenCalledWith(connectPopupActions.finishCall());
     });
 
+    it('skips consent when a web source matches a remembered extension-id origin', async () => {
+        const source: ConnectCallSource = {
+            type: 'web',
+            origin: 'abcdefghijklmnopabcdefghijklmnop',
+            manifest: { appName: 'Test extension' },
+        };
+        const grant: AppRememberedPermission = {
+            ...source,
+            allowedPermissions: [{ permission: 'read_xpub' }],
+        };
+        const flow = new PopupOnlyFlow(
+            [{ permission: 'read_xpub' }],
+            'Test extension',
+            new AbortController(),
+            source,
+            [grant],
+        );
+
+        await expect(flow.run()).resolves.toBe(answer);
+        expect(flow['dispatch']).not.toHaveBeenCalledWith(
+            connectPopupActions.requestPermissions(),
+        );
+    });
+
     // A desktop caller whose Origin is `file://` is processed; a grant for the same origin and
     // process must not match it, so the consent is requested on every call.
     it('asks a caller with an unestablished origin instead of matching its grant', async () => {
@@ -117,11 +141,14 @@ describe('CommonPopupFlow', () => {
         );
     });
 
-    it('rejects a call requiring a forbidden permission however the flow describes it', async () => {
-        const flow = new PopupOnlyFlow([{ permission: 'management' }]);
+    it(
+        'rejects a call requiring a forbidden permission however the flow describes it',
+        async () => {
+            const flow = new PopupOnlyFlow([{ permission: 'management' }]);
 
-        await expect(flow.run()).rejects.toMatchObject({ code: 'Method_NotAllowed' });
-    });
+            await expect(flow.run()).rejects.toMatchObject({ code: 'Method_NotAllowed' });
+        },
+    );
 
     it('does not make a call which was cancelled while it was prepared', async () => {
         const flow = new PopupOnlyFlow([{ permission: 'read_xpub' }]);
