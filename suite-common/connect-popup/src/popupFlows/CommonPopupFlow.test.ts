@@ -141,11 +141,14 @@ describe('CommonPopupFlow', () => {
         );
     });
 
-    it('rejects a call requiring a forbidden permission however the flow describes it', async () => {
-        const flow = new PopupOnlyFlow([{ permission: 'management' }]);
+    it(
+        'rejects a call requiring a forbidden permission however the flow describes it',
+        async () => {
+            const flow = new PopupOnlyFlow([{ permission: 'management' }]);
 
-        await expect(flow.run()).rejects.toMatchObject({ code: 'Method_NotAllowed' });
-    });
+            await expect(flow.run()).rejects.toMatchObject({ code: 'Method_NotAllowed' });
+        },
+    );
 
     it('does not make a call which was cancelled while it was prepared', async () => {
         const flow = new PopupOnlyFlow([{ permission: 'read_xpub' }]);
